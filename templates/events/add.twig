@@ -1,0 +1,84 @@
+<div class="form-container">
+    <h2>Create New Event</h2>
+    
+    {% if errors is not empty %}
+        <div class="alert alert-error">
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+    
+    <form method="POST" action="" class="event-form" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ generate_csrf_token() }}">
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="title">Event Title *</label>
+                <input type="text" id="title" name="title" 
+                       value="{{ form_data.title|default('') }}" 
+                       required maxlength="200">
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" name="category" required>
+                    <option value="">Select Category</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {{ form_data.category|default('') == cat ? 'selected' : '' }}>
+                            {{ cat }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description *</label>
+            <textarea id="description" name="description" rows="5" required>{{ form_data.description|default('') }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="location">Location *</label>
+            <input type="text" id="location" name="location" 
+                   value="{{ form_data.location|default('') }}" 
+                   required maxlength="200">
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="event_date">Event Date *</label>
+                <input type="date" id="event_date" name="event_date" 
+                       value="{{ form_data.event_date|default('') }}" 
+                       min="{{ "now"|date('Y-m-d') }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="event_time">Event Time *</label>
+                <input type="time" id="event_time" name="event_time" 
+                       value="{{ form_data.event_time|default('') }}" 
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="capacity">Capacity *</label>
+                <input type="number" id="capacity" name="capacity" 
+                       value="{{ form_data.capacity|default('50') }}" 
+                       min="1" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="image">Event Image (Optional)</label>
+            <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/gif">
+            <small>Max size: 5MB. Formats: JPG, PNG, GIF</small>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Event</button>
+            <a href="{{ base_url }}/index.php" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

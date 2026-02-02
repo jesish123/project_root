@@ -1,0 +1,96 @@
+{% extends "base.twig" %}
+
+{% block title %}Edit Event - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Edit Event</h2>
+    
+    {% if errors is not empty %}
+        <div class="alert alert-error">
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+    
+    <form method="POST" action="" class="event-form" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ generate_csrf_token() }}">
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="title">Event Title *</label>
+                <input type="text" id="title" name="title" 
+                       value="{{ form_data.title|default(event.title) }}" 
+                       required maxlength="200">
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" name="category" required>
+                    <option value="">Select Category</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {{ (form_data.category|default(event.category)) == cat ? 'selected' : '' }}>
+                            {{ cat }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description *</label>
+            <textarea id="description" name="description" rows="5" required>{{ form_data.description|default(event.description) }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="location">Location *</label>
+            <input type="text" id="location" name="location" 
+                   value="{{ form_data.location|default(event.location) }}" 
+                   required maxlength="200">
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="event_date">Event Date *</label>
+                <input type="date" id="event_date" name="event_date" 
+                       value="{{ form_data.event_date|default(event.event_date) }}" 
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="event_time">Event Time *</label>
+                <input type="time" id="event_time" name="event_time" 
+                       value="{{ form_data.event_time|default(event.event_time) }}" 
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="capacity">Capacity *</label>
+                <input type="number" id="capacity" name="capacity" 
+                       value="{{ form_data.capacity|default(event.capacity) }}" 
+                       min="1" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="image">Event Image (Optional)</label>
+            {% if event.image_path %}
+                <div class="current-image" style="margin-bottom: 10px;">
+                    <p>Current Image:</p>
+                    <img src="{{ base_url }}/../{{ event.image_path }}" alt="Current Event Image" style="max-width: 200px; border-radius: 8px;">
+                </div>
+            {% endif %}
+            <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/gif">
+            <small>Leave blank to keep current image. Max size: 5MB. Formats: JPG, PNG, GIF</small>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Event</button>
+            <a href="{{ base_url }}/view.php?id={{ event.id }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

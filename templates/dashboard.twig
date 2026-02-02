@@ -1,0 +1,59 @@
+{% extends "base.twig" %}
+
+{% block title %}Dashboard - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>Dashboard</h2>
+            <div class="user-info">
+                <p>Welcome, <strong>{{ session.username }}</strong> ({{ session.role|title }})</p>
+            </div>
+        </div>
+
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+            <div class="alert alert-success">{{ success }}</div>
+        {% endif %}
+
+        <div class="dashboard-section">
+            <h3>Event Registrations</h3>
+            {% if registrations is empty %}
+                <p>No registrations found.</p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Event Type</th>
+                                {% if session.user.role == 'admin' %}
+                                    <th>User</th>
+                                {% endif %}
+                                <th>Registration Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in registrations %}
+                                <tr>
+                                    <td>{{ reg.event_type }}</td>
+                                    {% if session.user.role == 'admin' %}
+                                        <td>{{ reg.user_name }}</td>
+                                    {% endif %}
+                                    <td>{{ reg.registration_date|date('Y-m-d H:i') }}</td>
+                                    <td>
+                                        <a href="{{ base_url }}/view.php?id={{ reg.event_id }}" class="btn btn-sm btn-info">View Event</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.twig" %}
+
+{% block title %}Manage Registrations - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="manage-registrations">
+    <h1>Manage Event Registrations</h1>
+    
+    <div class="filter-section">
+        <form method="GET" action="" class="filter-form">
+            <div class="form-group">
+                <label for="event_filter">Filter by Event</label>
+                <select id="event_filter" name="event_id" onchange="this.form.submit()">
+                    <option value="">All Events</option>
+                    {% for event in all_events %}
+                        <option value="{{ event.id }}" {{ selected_event_id == event.id ? 'selected' : '' }}>
+                            {{ event.title }} ({{ event.event_date }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+    
+    {% if registrations is empty %}
+        <div class="no-events">
+            <p>No registrations found.</p>
+        </div>
+    {% else %}
+        <div class="registrations-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Participant</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Registration Date</th>
+                        <th>Event Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in registrations %}
+                        <tr>
+                            <td>
+                                <a href="{{ base_url }}/view.php?id={{ reg.event_id }}">{{ reg.event_title }}</a>
+                            </td>
+                            <td>{{ reg.username }}</td>
+                            <td>{{ reg.email }}</td>
+                            <td>{{ reg.mobile }}</td>
+                            <td>{{ reg.registration_date|date('M j, Y g:i A') }}</td>
+                            <td>{{ format_date(reg.event_date) }}</td>
+                            <td>
+                                {% if is_event_past(reg.event_date) %}
+                                    <span class="badge badge-secondary">Completed</span>
+                                {% else %}
+                                    <span class="badge badge-success">Upcoming</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="registration-stats">
+            <h3>Statistics</h3>
+            <p>Total Registrations: <strong>{{ registrations|length }}</strong></p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

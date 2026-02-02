@@ -1,0 +1,131 @@
+{% extends "base.twig" %}
+
+{% block title %}{{ event.title }} - {{ site_name }}{% endblock %}
+
+{% block content %}
+{% set is_past = is_event_past(event.event_date) %}
+{% set registration_count = get_registration_count(event.id) %}
+{% set is_full = registration_count >= event.capacity %}
+{% set is_registered = is_logged_in() ? is_user_registered(event.id, session.user_id) : false %}
+
+
+<div class="container">
+    <div class="event-detail">
+    <div class="event-header">
+        <div class="event-category-badge">{{ event.category }}</div>
+        <h1>{{ event.title }}</h1>
+        <p class="event-creator">Created by {{ event.creator_name }}</p>
+    </div>
+
+    {% if event.image_path %}
+    <div class="event-banner" style="margin-bottom: 2rem;">
+        <img src="{{ base_url }}/../{{ event.image_path }}" alt="{{ event.title }}" style="width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px;">
+    </div>
+    {% endif %}
+
+    <div class="event-content">
+        <div class="event-main">
+            <section class="event-section">
+                <h2>About This Event</h2>
+                <p class="event-full-description">{{ event.description }}</p>
+            </section>
+
+            <section class="event-section">
+                <h2>Event Details</h2>
+                <div class="event-details-grid">
+                    <div class="detail-item">
+                        <span class="detail-icon">📅</span>
+                        <div>
+                            <strong>Date</strong>
+                            <p>{{ format_date(event.event_date) }}</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">🕐</span>
+                        <div>
+                            <strong>Time</strong>
+                            <p>{{ format_time(event.event_time) }}</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">📍</span>
+                        <div>
+                            <strong>Location</strong>
+                            <p>{{ event.location }}</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">👥</span>
+                        <div>
+                            <strong>Capacity</strong>
+                            <p>{{ registration_count }} / {{ event.capacity }} registered</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {% if is_admin() and registrations is not empty %}
+            <section class="event-section">
+                <h2>Registered Participants ({{ registrations|length }})</h2>
+                <div class="participants-list">
+                    {% for registration in registrations %}
+                        <div class="participant-item">
+                            <span class="participant-name">{{ registration.username }}</span>
+                            <span class="participant-email">{{ registration.email }}</span>
+                            <span class="participant-date">Registered: {{ registration.registration_date|date('M j, Y') }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </div>
+
+        <div class="event-sidebar">
+            <div class="event-action-card">
+                {% if is_past %}
+                    <div class="alert alert-warning">This event has already passed.</div>
+                {% elseif is_full %}
+                    <div class="alert alert-error">This event is full.</div>
+                {% endif %}
+
+                {% if is_logged_in() and not is_past and not is_admin() %}
+                    <input type="hidden" name="csrf_token" value="{{ generate_csrf_token() }}">
+                    {% if is_registered %}
+                        <button class="btn btn-block btn-success" disabled style="margin-bottom: 10px;">
+                            ✓ You're Registered
+                        </button>
+                        <button class="btn btn-block btn-secondary unregister-btn" data-event-id="{{ event.id }}">
+                            Unregister
+                        </button>
+                    {% elseif not is_full %}
+                        <button class="btn btn-block btn-primary register-btn" data-event-id="{{ event.id }}">
+                            Register for Event
+                        </button>
+                        <p class="text-muted" style="text-align: center; margin-top: 10px;">{{ event.capacity - registration_count }} spots remaining</p>
+                    {% endif %}
+                {% elseif not is_logged_in() %}
+                    <div class="alert alert-info">
+                        <a href="{{ base_url }}/login.php">Login</a> to register for this event.
+                    </div>
+                {% endif %}
+
+                {% if is_admin() %}
+                    <hr>
+                    <h3>Admin Actions</h3>
+                    <a href="{{ base_url }}/edit.php?id={{ event.id }}" class="btn btn-block btn-secondary">Edit Event</a>
+                    <form action="{{ base_url }}/delete.php?id={{ event.id }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this event?');" style="margin-top: 10px;">
+                        <input type="hidden" name="csrf_token" value="{{ generate_csrf_token() }}">
+                        <button type="submit" class="btn btn-block btn-danger">Delete Event</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="event-footer">
+        <a href="{{ base_url }}/index.php" class="btn btn-secondary">← Back to Events</a>
+    </div>
+</div>
+{% endblock %}
+
+

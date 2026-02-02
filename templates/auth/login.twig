@@ -1,0 +1,44 @@
+{% extends "base.twig" %}
+
+{% block title %}Login - {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>Welcome Back</h2>
+        <p class="auth-subtitle">Login to manage your events</p>
+        
+        {% if errors is not empty %}
+            <div class="alert alert-error">
+                <ul>
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        
+        <form method="POST" action="">
+            <input type="hidden" name="csrf_token" value="{{ generate_csrf_token() }}">
+            
+            <div class="form-group">
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" name="username" 
+                       value="{{ form_data.username|default('') }}" 
+                       required autofocus>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+        
+        <p class="auth-footer">
+            Don't have an account? <a href="{{ base_url }}/register.php">Register here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
